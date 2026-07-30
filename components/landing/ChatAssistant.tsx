@@ -11,7 +11,15 @@ const INTRO: Msg[] = [
   { from: "bot", text: "¿Para qué tipo de negocio es?" },
 ];
 
-const SLOTS = ["Mar · 10:00", "Mié · 17:30", "Jue · 12:00", "Vie · 18:00"];
+type Slot = { id: string; label: string };
+
+// Fallback demo schedule shown when /api/availability isn't configured yet.
+const DEMO_SLOTS: Slot[] = [
+  { id: "demo:Mar · 10:00", label: "Mar · 10:00" },
+  { id: "demo:Mié · 17:30", label: "Mié · 17:30" },
+  { id: "demo:Jue · 12:00", label: "Jue · 12:00" },
+  { id: "demo:Vie · 18:00", label: "Vie · 18:00" },
+];
 
 export function ChatAssistant({ open, onToggle, onClose }: { open: boolean; onToggle: () => void; onClose: () => void }) {
   const [step, setStep] = useState<Step>("motivo");
@@ -23,6 +31,7 @@ export function ChatAssistant({ open, onToggle, onClose }: { open: boolean; onTo
   const [draft, setDraft] = useState("");
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [booking, setBooking] = useState(false);
+  const [slots, setSlots] = useState<Slot[]>(DEMO_SLOTS);
 
   const bodyRef = useRef<HTMLDivElement>(null);
   const timers = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -58,6 +67,21 @@ export function ChatAssistant({ open, onToggle, onClose }: { open: boolean; onTo
     botSay(["Genial. ¿Cómo te llamas?"], "nombre");
   }
 
+  async function loadSlots() {
+    try {
+      const res = await fetch("/api/availability");
+      if (!res.ok) throw new Error("availability_failed");
+      const data = await res.json();
+      if (data.ok && Array.isArray(data.slots) && data.slots.length > 0) {
+        setSlots(data.slots);
+        return;
+      }
+      throw new Error("no_slots");
+    } catch {
+      setSlots(DEMO_SLOTS);
+    }
+  }
+
   function submitDraft() {
     const v = draft.trim();
     if (!v) return;
@@ -70,12 +94,13 @@ export function ChatAssistant({ open, onToggle, onClose }: { open: boolean; onTo
     } else if (step === "contacto") {
       setContacto(v);
       setStep("wait");
-      botSay(["Estos son mis huecos de esta semana. Elige el que mejor te venga:"], "franja");
+      void loadSlots();
+      botSay(["Estos son mis huecos disponibles. Elige el que mejor te venga:"], "franja");
     }
   }
 
-  async function pickSlot(v: string) {
-    setMessages((m) => [...m, { from: "user", text: v }]);
+  async function pickSlot(slot: Slot) {
+    setMessages((m) => [...m, { from: "user", text: slot.label }]);
     setStep("wait");
     setBooking(true);
     setBookingError(null);
@@ -83,17 +108,23 @@ export function ChatAssistant({ open, onToggle, onClose }: { open: boolean; onTo
       const res = await fetch("/api/bookings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ motivo, nombre, contacto, slot: v }),
+        body: JSON.stringify({ motivo, nombre, contacto, slotId: slot.id, slotLabel: slot.label }),
       });
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 409 && Array.isArray(data.slots)) {
+        setSlots(data.slots);
+        botSay(["Vaya, ese hueco se acaba de ocupar. Estos siguen libres:"], "franja");
+        return;
+      }
       if (!res.ok) throw new Error("booking_failed");
       botSay(
-        [`Hecho${nombre ? ", " + nombre : ""}. Te apunto para el ${v}.`, `Te escribo a ${contacto || "tu contacto"} para confirmarlo. Nos vemos. —Carlos`],
+        [`Hecho${nombre ? ", " + nombre : ""}. Te apunto para el ${slot.label}.`, `Te escribo a ${contacto || "tu contacto"} para confirmarlo. Nos vemos. —Carlos`],
         "confirm"
       );
     } catch {
       botSay(
         [
-          `Hecho${nombre ? ", " + nombre : ""}. Te apunto para el ${v}.`,
+          `Hecho${nombre ? ", " + nombre : ""}. Te apunto para el ${slot.label}.`,
           "He tenido un problema para confirmarlo automáticamente — te escribo en persona en breve. —Carlos",
         ],
         "confirm"
@@ -115,6 +146,7 @@ export function ChatAssistant({ open, onToggle, onClose }: { open: boolean; onTo
     setDraft("");
     setTyping(false);
     setBookingError(null);
+    setSlots(DEMO_SLOTS);
     const id = setTimeout(() => setMessages(INTRO), 60);
     timers.current.push(id);
   }
@@ -355,15 +387,15 @@ export function ChatAssistant({ open, onToggle, onClose }: { open: boolean; onTo
               )}
               {step === "franja" && (
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                  {SLOTS.map((label) => (
+                  {slots.map((slot) => (
                     <button
-                      key={label}
-                      onClick={() => pickSlot(label)}
+                      key={slot.id}
+                      onClick={() => pickSlot(slot)}
                       disabled={booking}
                       className="hover:bg-accent hover:text-[#050505]"
                       style={{ fontWeight: 500, fontSize: "0.82rem", letterSpacing: "0.04em", color: "var(--accent)", background: "transparent", border: "1px solid var(--accent)", borderRadius: 12, padding: "10px 14px", transition: "background .3s, color .3s" }}
                     >
-                      {label}
+                      {slot.label}
                     </button>
                   ))}
                 </div>

@@ -1,82 +1,73 @@
-# Configuración del backend de reservas
+# Configuración del backend de reservas (Google Apps Script)
 
-La web ya incluye el asistente de reservas conectado a un backend real
-(`app/api/bookings/route.ts`). Mientras no rellenes las variables de entorno
-de abajo, el asistente sigue funcionando (simula la reserva y avisa de que
-Carlos confirmará en persona) — no rompe nada, simplemente no crea el evento
-real ni manda el email hasta que esto esté configurado.
+Todo el backend real (calendario, Excel de leads y email de confirmación)
+vive en **un único Google Apps Script** que se ejecuta con la cuenta de
+Google de Carlos (`info@soygerson.com`). Sin cuentas de servicio, sin claves
+JSON, sin servicios de email de terceros. La web solo hace dos llamadas
+directas a ese script (nada agéntico):
 
-Cuando alguien reserva desde la web, el backend hace tres cosas:
-1. Crea el evento en el Google Calendar de `info@soygerson.com`.
-2. Añade la fila del lead a un Google Sheet (tu "Excel" de leads).
-3. Manda un email de confirmación al lead vía Resend (si dejó un email).
+- `GET  /api/availability` → el script mira el calendario y devuelve los
+  huecos realmente libres, que el chat muestra como botones.
+- `POST /api/bookings` → el script crea el evento en el calendario, añade la
+  fila del lead al Google Sheet y manda el email de confirmación al lead.
 
-## 1. Cuenta de servicio de Google (Calendar + Sheets)
+Mientras el script no esté desplegado, el chat sigue funcionando con un
+horario de demostración y el aviso de que Carlos confirmará en persona.
 
-1. Ve a [Google Cloud Console](https://console.cloud.google.com/) y crea un
-   proyecto nuevo (o usa uno existente).
-2. En **APIs y servicios → Biblioteca**, activa:
-   - **Google Calendar API**
-   - **Google Sheets API**
-3. En **APIs y servicios → Credenciales → Crear credenciales → Cuenta de
-   servicio**. Dale un nombre (ej. `carlos-booking`) y termina el asistente
-   (no hace falta darle ningún rol de proyecto).
-4. Entra en la cuenta de servicio creada → pestaña **Claves** → **Añadir
-   clave → Crear clave nueva → JSON**. Se descarga un archivo `.json`.
-5. Del archivo descargado necesitas dos campos:
-   - `client_email` → variable `GOOGLE_SERVICE_ACCOUNT_EMAIL`
-   - `private_key` → variable `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` (pégalo
-     tal cual, entre comillas; el archivo ya trae los `\n` escapados).
+## Paso 1 — Crear el Google Sheet de leads
 
-Una cuenta de servicio no tiene acceso a nada por sí sola — hay que
-invitarla explícitamente a cada cosa, como si fuera una persona más:
+1. Con la cuenta `info@soygerson.com`, crea un Sheet nuevo (ej. "Leads
+   Carlos") con una pestaña llamada `Leads`.
+2. (Opcional) En la fila 1 pon cabeceras: `Fecha | Nombre | Contacto |
+   Motivo | Franja | Evento`. Si no las pones, el script las crea solo.
+3. Copia el ID del Sheet: la parte de la URL entre `/d/` y `/edit`.
 
-## 2. Compartir el calendario
+## Paso 2 — Desplegar el Apps Script (~3 minutos)
 
-1. Abre [Google Calendar](https://calendar.google.com) con la cuenta
-   `info@soygerson.com`.
-2. Configuración del calendario → **Compartir con determinadas personas** →
-   añade el `client_email` de la cuenta de servicio con permiso **"Realizar
-   cambios en los eventos"**.
+1. Entra en [script.google.com](https://script.google.com) con
+   `info@soygerson.com` → **Nuevo proyecto**.
+2. Borra el contenido y pega entero el archivo [`appsscript/Code.gs`](appsscript/Code.gs).
+3. En el bloque `CONFIG` de arriba del archivo, ajusta:
+   - `SHEET_ID`: el ID del Sheet del paso 1.
+   - `SHARED_SECRET`: cualquier cadena larga aleatoria (es la contraseña
+     compartida entre la web y el script).
+   - Horario si quieres cambiarlo (por defecto L-V, 10:00–19:00, llamadas de
+     30 min, 7 días vista).
+4. **Implementar → Nueva implementación → Aplicación web**:
+   - *Ejecutar como*: **Tú** (info@soygerson.com)
+   - *Quién tiene acceso*: **Cualquier usuario**
+5. Autoriza los permisos que pide (calendario, hojas de cálculo, email) y
+   copia la **URL que termina en `/exec`**.
 
-## 3. Crear y compartir el Google Sheet de leads
+> Para cambios posteriores en el script: **Implementar → Administrar
+> implementaciones → ✏️ → Versión: Nueva** (si no, la URL sigue sirviendo la
+> versión antigua).
 
-1. Crea un Google Sheet nuevo (puede llamarse "Leads Carlos"). En la primera
-   fila puedes poner cabeceras: `Fecha | Nombre | Contacto | Motivo | Franja
-   | Evento`.
-2. Compártelo con el `client_email` de la cuenta de servicio, como
-   **Editor**.
-3. Copia el ID del Sheet: es la parte de la URL entre `/d/` y `/edit`, ej.
-   `https://docs.google.com/spreadsheets/d/`**`ESTE_ID`**`/edit`. Esa es la
-   variable `GOOGLE_SHEET_ID`.
-4. Si la pestaña no se llama "Leads", ajusta `GOOGLE_SHEET_TAB`.
+## Paso 3 — Variables de entorno en Vercel
 
-## 4. Resend (email de confirmación)
+En el proyecto de Vercel → **Settings → Environment Variables**:
 
-1. Crea una cuenta gratuita en [resend.com](https://resend.com).
-2. En **API Keys**, crea una clave → `RESEND_API_KEY`.
-3. Para que el email llegue a cualquier lead (no solo a tu propia bandeja de
-   pruebas), verifica un dominio tuyo en Resend → **Domains** y usa una
-   dirección de ese dominio en `BOOKING_FROM_EMAIL` (ej.
-   `"Carlos <reservas@tudominio.com>"`). Sin dominio verificado, Resend solo
-   entrega al email con el que te registraste — válido para probar, no para
-   leads reales.
+| Variable | Valor |
+|---|---|
+| `APPS_SCRIPT_URL` | La URL `/exec` del paso 2 |
+| `APPS_SCRIPT_SECRET` | El mismo valor que `SHARED_SECRET` en el script |
 
-## 5. Variables de entorno en Vercel
+Redespliega después de guardarlas.
 
-En el proyecto de Vercel → **Settings → Environment Variables**, añade todas
-las variables de `.env.example` con los valores reales. Vuelve a desplegar
-después de guardarlas.
-
-Para desarrollo local, copia `.env.example` a `.env.local` y rellénalo igual
-— Next.js lo carga automáticamente y ese archivo ya está en `.gitignore`.
+Para desarrollo local: copia `.env.example` a `.env.local` y rellena ahí los
+mismos valores (ese archivo no se sube a git).
 
 ## Notas
 
-- Las franjas horarias del asistente (`Mar · 10:00`, etc.) son un horario
-  fijo de demo, no comprueban disponibilidad real del calendario. Si más
-  adelante quieres que solo se ofrezcan huecos realmente libres, hay que
-  añadir una consulta a la API de `freebusy` antes de mostrarlas.
-- Si el motivo de contacto que deja el lead no es un email válido (ej. un
-  teléfono), no se manda email de confirmación — el evento y el registro en
-  el Sheet se crean igual, con ese contacto en la descripción.
+- **Disponibilidad real**: los huecos que ofrece el chat salen de consultar
+  el calendario en el momento — cualquier evento existente bloquea su hueco.
+  Si alguien reserva un hueco que se acaba de ocupar, el chat se lo dice y
+  le ofrece los que siguen libres.
+- **Email al lead**: se manda desde la propia cuenta de Gmail de Carlos vía
+  `MailApp` (límite de Gmail: ~100 destinatarios/día en cuentas gratuitas,
+  de sobra para esto). Si el contacto que dejó el lead no es un email (ej.
+  un teléfono), no se manda email; el evento y la fila del Sheet se crean
+  igual.
+- **El "Excel"**: es un Google Sheet, que persiste bien con hosting
+  serverless (Vercel) y se abre/exporta como Excel cuando quieras
+  (Archivo → Descargar → .xlsx).

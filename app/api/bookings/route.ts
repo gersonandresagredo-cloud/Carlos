@@ -1,58 +1,35 @@
 import { NextResponse } from "next/server";
-import { createBookingEvent, isEmail, type BookingLead } from "@/lib/calendar";
-import { appendLeadRow } from "@/lib/sheets";
-import { sendConfirmationEmail } from "@/lib/email";
+import { bookSlot } from "@/lib/appsScript";
 
 export const runtime = "nodejs";
 
 export async function POST(req: Request) {
-  let body: Partial<BookingLead>;
+  let body: Record<string, unknown>;
   try {
     body = await req.json();
   } catch {
     return NextResponse.json({ ok: false, error: "invalid_json" }, { status: 400 });
   }
 
-  const nombre = (body.nombre || "").toString().trim();
-  const contacto = (body.contacto || "").toString().trim();
-  const slot = (body.slot || "").toString().trim();
+  const nombre = String(body.nombre || "").trim();
+  const contacto = String(body.contacto || "").trim();
+  const slotId = String(body.slotId || "").trim();
+  const slotLabel = String(body.slotLabel || slotId).trim();
   const motivo = body.motivo ? String(body.motivo) : null;
 
-  if (!nombre || !contacto || !slot) {
+  if (!nombre || !contacto || !slotId) {
     return NextResponse.json({ ok: false, error: "missing_fields" }, { status: 400 });
   }
 
-  const lead: BookingLead = { nombre, contacto, slot, motivo };
-  const warnings: string[] = [];
-
-  let eventId: string | null | undefined;
-  let eventLink: string | null | undefined;
   try {
-    const event = await createBookingEvent(lead);
-    eventId = event.eventId;
-    eventLink = event.htmlLink;
-  } catch (err) {
-    console.error("createBookingEvent failed", err);
-    return NextResponse.json({ ok: false, error: "calendar_failed" }, { status: 502 });
-  }
-
-  try {
-    await appendLeadRow(lead, eventLink ?? undefined);
-  } catch (err) {
-    console.error("appendLeadRow failed", err);
-    warnings.push("lead_log_failed");
-  }
-
-  if (isEmail(contacto)) {
-    try {
-      await sendConfirmationEmail(lead, slot);
-    } catch (err) {
-      console.error("sendConfirmationEmail failed", err);
-      warnings.push("email_failed");
+    const result = await bookSlot({ nombre, contacto, motivo, slotId, slotLabel });
+    if (!result.ok) {
+      const status = result.error === "slot_taken" ? 409 : 502;
+      return NextResponse.json(result, { status });
     }
-  } else {
-    warnings.push("contacto_not_email_no_confirmation_sent");
+    return NextResponse.json(result);
+  } catch (err) {
+    console.error("booking failed", err);
+    return NextResponse.json({ ok: false, error: "booking_failed" }, { status: 502 });
   }
-
-  return NextResponse.json({ ok: true, eventId, eventLink, warnings });
 }
