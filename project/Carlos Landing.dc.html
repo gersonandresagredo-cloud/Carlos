@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500;9..144,600&family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;padding:0;background:#0A0A0A;color:#F4F1EA;font-family:'Inter',system-ui,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:var(--accent,#E0A96D);text-decoration:none}
+a:hover{opacity:.82}
+::selection{background:#E0A96D;color:#0A0A0A}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:rgba(244,241,234,0.13);border-radius:10px}
+::-webkit-scrollbar-track{background:#0A0A0A}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@keyframes carlosGlow{0%,100%{opacity:.5;transform:translateX(-50%) scale(1)}50%{opacity:.82;transform:translateX(-50%) scale(1.07)}}
+@keyframes carlosGrain{0%{transform:translate(0,0)}25%{transform:translate(-4%,3%)}50%{transform:translate(3%,-2%)}75%{transform:translate(-3%,-4%)}100%{transform:translate(2%,3%)}}
+@keyframes carlosFloat{0%,100%{transform:translateY(0);opacity:.65}50%{transform:translateY(9px);opacity:1}}
+@keyframes carlosFade{from{opacity:0}to{opacity:1}}
+@keyframes carlosPulse{0%{transform:scale(1);opacity:.5}70%{transform:scale(1.9);opacity:0}100%{opacity:0}}
+@keyframes carlosType{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-4px);opacity:1}}
+</style>
+</helmet>
+<div data-carlos-root ref="{{ setRoot }}" style="--accent:#E0A96D;--glow:rgba(224,169,109,0.22);position:relative;background:#0A0A0A;color:#F4F1EA;font-family:'Inter',sans-serif;overflow-x:clip;min-height:100vh;">
+
+<sc-if value="{{ grainOn }}" hint-placeholder-val="{{ true }}">
+<div data-grain aria-hidden="true" style="position:fixed;inset:0;pointer-events:none;z-index:3;opacity:0.05;mix-blend-mode:soft-light;background-size:150px 150px;animation:carlosGrain 1.1s steps(3) infinite;"></div>
+</sc-if>
+
+<header style="position:fixed;top:0;left:0;right:0;z-index:60;background:rgba(10,10,10,0.55);backdrop-filter:blur(20px) saturate(1.3);-webkit-backdrop-filter:blur(20px) saturate(1.3);border-bottom:1px solid rgba(244,241,234,0.07);">
+<div style="width:100%;max-width:1280px;margin:0 auto;padding:14px clamp(20px,5vw,52px);display:flex;align-items:center;justify-content:space-between;gap:16px;">
+<a href="#inicio" onClick="{{ nav.inicio }}" aria-label="Carlos — inicio" style="display:flex;align-items:center;gap:12px;text-decoration:none;">
+<span aria-hidden="true" style="width:38px;height:38px;border-radius:11px;border:1px solid rgba(244,241,234,0.18);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:1.15rem;color:var(--accent);background:rgba(244,241,234,0.03);">C</span>
+<span style="font-family:'Fraunces',serif;font-size:1.34rem;font-weight:500;letter-spacing:-0.01em;color:#F4F1EA;">Carlos</span>
+</a>
+<div style="display:flex;align-items:center;gap:8px;">
+<button data-nav-cta onClick="{{ openChat }}" style="display:inline-flex;align-items:center;gap:8px;font-family:'Inter',sans-serif;font-weight:500;font-size:0.92rem;color:#0A0A0A;background:var(--accent);border:none;border-radius:999px;padding:11px 20px;cursor:pointer;transition:transform .3s cubic-bezier(.6,0,.2,1),box-shadow .3s,filter .3s;" style-hover="transform:translateY(-2px);box-shadow:0 10px 28px var(--glow);filter:brightness(1.05);">Reserva tu llamada</button>
+<button data-ham-btn onClick="{{ toggleMenu }}" aria-label="Abrir menú" aria-expanded="false" style="position:relative;width:46px;height:46px;border:none;background:transparent;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;">
+<span data-ham="1" style="display:block;width:26px;height:1.6px;background:#F4F1EA;border-radius:2px;transition:transform .45s cubic-bezier(.7,0,.2,1);"></span>
+<span data-ham="2" style="display:block;width:26px;height:1.6px;background:#F4F1EA;border-radius:2px;transition:opacity .3s;"></span>
+<span data-ham="3" style="display:block;width:26px;height:1.6px;background:#F4F1EA;border-radius:2px;transition:transform .45s cubic-bezier(.7,0,.2,1);"></span>
+</button>
+</div>
+</div>
+</header>
+
+<div data-menu role="dialog" aria-modal="true" aria-label="Menú principal" style="position:fixed;inset:0;z-index:50;background:#0A0A0A;opacity:0;visibility:hidden;transform:scale(1.05);pointer-events:none;transition:opacity .5s cubic-bezier(.6,0,.2,1),transform .6s cubic-bezier(.6,0,.2,1),visibility .5s;display:flex;flex-direction:column;">
+<div aria-hidden="true" style="position:absolute;top:-15%;left:50%;width:min(760px,110vw);height:520px;transform:translateX(-50%);background:radial-gradient(circle,var(--glow),transparent 62%);filter:blur(30px);pointer-events:none;"></div>
+<div style="position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;gap:clamp(6px,1.6vh,16px);padding:110px clamp(24px,7vw,96px) 30px;">
+<a data-menu-link data-label="Inicio" href="#inicio" onClick="{{ nav.inicio }}" onMouseEnter="{{ scrambleHover }}" style="display:flex;align-items:baseline;gap:clamp(14px,3vw,26px);font-family:'Fraunces',serif;font-weight:400;font-size:clamp(2.2rem,8.5vw,4.8rem);line-height:1.08;letter-spacing:-0.025em;color:#F4F1EA;text-decoration:none;opacity:0;transform:translateY(24px);transition:opacity .6s cubic-bezier(.6,0,.2,1),transform .6s cubic-bezier(.6,0,.2,1),color .3s;" style-hover="color:var(--accent);">
+<span aria-hidden="true" style="font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--accent);letter-spacing:0.2em;min-width:34px;">01</span><span data-sc>Inicio</span></a>
+<a data-menu-link data-label="Quién soy" href="#quien-soy" onClick="{{ nav.quien }}" onMouseEnter="{{ scrambleHover }}" style="display:flex;align-items:baseline;gap:clamp(14px,3vw,26px);font-family:'Fraunces',serif;font-weight:400;font-size:clamp(2.2rem,8.5vw,4.8rem);line-height:1.08;letter-spacing:-0.025em;color:#F4F1EA;text-decoration:none;opacity:0;transform:translateY(24px);transition:opacity .6s cubic-bezier(.6,0,.2,1),transform .6s cubic-bezier(.6,0,.2,1),color .3s;" style-hover="color:var(--accent);">
+<span aria-hidden="true" style="font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--accent);letter-spacing:0.2em;min-width:34px;">02</span><span data-sc>Quién soy</span></a>
+<a data-menu-link data-label="Mis servicios" href="#servicios" onClick="{{ nav.servicios }}" onMouseEnter="{{ scrambleHover }}" style="display:flex;align-items:baseline;gap:clamp(14px,3vw,26px);font-family:'Fraunces',serif;font-weight:400;font-size:clamp(2.2rem,8.5vw,4.8rem);line-height:1.08;letter-spacing:-0.025em;color:#F4F1EA;text-decoration:none;opacity:0;transform:translateY(24px);transition:opacity .6s cubic-bezier(.6,0,.2,1),transform .6s cubic-bezier(.6,0,.2,1),color .3s;" style-hover="color:var(--accent);">
+<span aria-hidden="true" style="font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--accent);letter-spacing:0.2em;min-width:34px;">03</span><span data-sc>Mis servicios</span></a>
+<a data-menu-link data-label="Contacto" href="#contacto" onClick="{{ nav.contacto }}" onMouseEnter="{{ scrambleHover }}" style="display:flex;align-items:baseline;gap:clamp(14px,3vw,26px);font-family:'Fraunces',serif;font-weight:400;font-size:clamp(2.2rem,8.5vw,4.8rem);line-height:1.08;letter-spacing:-0.025em;color:#F4F1EA;text-decoration:none;opacity:0;transform:translateY(24px);transition:opacity .6s cubic-bezier(.6,0,.2,1),transform .6s cubic-bezier(.6,0,.2,1),color .3s;" style-hover="color:var(--accent);">
+<span aria-hidden="true" style="font-family:'Space Mono',monospace;font-size:0.78rem;color:var(--accent);letter-spacing:0.2em;min-width:34px;">04</span><span data-sc>Contacto</span></a>
+</div>
+<div style="position:relative;padding:0 clamp(24px,7vw,96px) clamp(34px,6vh,54px);display:flex;flex-wrap:wrap;gap:18px;align-items:center;justify-content:space-between;border-top:1px solid rgba(244,241,234,0.08);padding-top:28px;">
+<button onClick="{{ openChatMenu }}" style="display:inline-flex;align-items:center;gap:10px;font-family:'Inter',sans-serif;font-weight:500;font-size:1rem;color:#0A0A0A;background:var(--accent);border:none;border-radius:999px;padding:15px 28px;cursor:pointer;transition:transform .3s,box-shadow .3s;" style-hover="transform:translateY(-2px);box-shadow:0 12px 30px var(--glow);">Reserva tu llamada</button>
+<span style="font-family:'Space Mono',monospace;font-size:0.72rem;letter-spacing:0.22em;color:rgba(244,241,234,0.4);">MADRID · ESPAÑA</span>
+</div>
+</div>
+
+<main>
+
+<section id="inicio" style="position:relative;min-height:100vh;display:flex;align-items:center;overflow:hidden;padding:130px 0 70px;scroll-margin-top:70px;">
+<div aria-hidden="true" style="position:absolute;inset:0;background-image:radial-gradient(rgba(244,241,234,0.06) 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse 78% 68% at 50% 38%,#000 38%,transparent 100%);mask-image:radial-gradient(ellipse 78% 68% at 50% 38%,#000 38%,transparent 100%);"></div>
+<div aria-hidden="true" style="position:absolute;top:-12%;left:50%;width:min(900px,120vw);height:640px;transform:translateX(-50%);background:radial-gradient(circle,var(--glow),transparent 60%);filter:blur(24px);animation:carlosGlow 7s ease-in-out infinite;pointer-events:none;"></div>
+<div style="position:relative;z-index:2;width:100%;max-width:1080px;margin:0 auto;padding:0 clamp(24px,5vw,52px);text-align:center;display:flex;flex-direction:column;align-items:center;">
+<span data-reveal style="display:inline-block;font-family:'Space Mono',monospace;font-size:0.74rem;letter-spacing:0.32em;text-transform:uppercase;color:var(--accent);margin-bottom:30px;">Creativo · IA · Madrid</span>
+<h1 data-reveal data-scramble="Devuélvele el tiempo a tu negocio." style="font-family:'Fraunces',serif;font-weight:400;font-size:clamp(2.7rem,7.6vw,6rem);line-height:1.02;letter-spacing:-0.03em;color:#F4F1EA;max-width:16ch;margin:0 0 28px;text-wrap:balance;">Devuélvele el tiempo a tu negocio.</h1>
+<p data-reveal data-stagger="1" style="font-family:'Inter',sans-serif;font-weight:300;font-size:clamp(1.1rem,1.9vw,1.4rem);line-height:1.6;color:rgba(244,241,234,0.66);max-width:56ch;margin:0 0 42px;text-wrap:pretty;">Soy Carlos. Pongo la inteligencia artificial a trabajar en tu contenido, tus redes y tu comunicación — para que tú te dediques a lo tuyo.</p>
+<div data-reveal data-stagger="2" style="display:flex;gap:14px;flex-wrap:wrap;justify-content:center;">
+<button onClick="{{ openChat }}" style="display:inline-flex;align-items:center;gap:10px;font-family:'Inter',sans-serif;font-weight:500;font-size:1.02rem;color:#0A0A0A;background:var(--accent);border:none;border-radius:999px;padding:16px 30px;cursor:pointer;transition:transform .3s cubic-bezier(.6,0,.2,1),box-shadow .3s,filter .3s;" style-hover="transform:translateY(-2px);box-shadow:0 14px 36px var(--glow);filter:brightness(1.05);">Reserva tu llamada</button>
+<a href="#servicios" onClick="{{ nav.servicios }}" style="display:inline-flex;align-items:center;gap:10px;font-family:'Inter',sans-serif;font-weight:500;font-size:1.02rem;color:#F4F1EA;background:transparent;border:1px solid rgba(244,241,234,0.22);border-radius:999px;padding:15px 28px;cursor:pointer;text-decoration:none;transition:border-color .3s,background .3s,transform .3s;" style-hover="border-color:rgba(244,241,234,0.5);background:rgba(244,241,234,0.04);transform:translateY(-2px);">Ver qué hago</a>
+</div>
+</div>
+<div aria-hidden="true" style="position:absolute;bottom:34px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;animation:carlosFloat 2.6s ease-in-out infinite;">
+<span style="font-family:'Space Mono',monospace;font-size:0.62rem;letter-spacing:0.3em;color:rgba(244,241,234,0.4);">SCROLL</span>
+<span style="width:1px;height:38px;background:linear-gradient(rgba(244,241,234,0.5),transparent);"></span>
+</div>
+</section>
+
+<section aria-label="Un vistazo" style="padding:0 0 clamp(30px,7vh,80px);">
+<div style="width:100%;max-width:1120px;margin:0 auto;padding:0 clamp(24px,5vw,52px);">
+<div data-reveal data-parallax="-0.03" style="position:relative;width:100%;aspect-ratio:16/9;border-radius:26px;border:1px solid rgba(244,241,234,0.1);background:repeating-linear-gradient(135deg,rgba(244,241,234,0.028) 0 13px,rgba(244,241,234,0.055) 13px 26px),#0E0E0E;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+<div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(circle at 50% 120%,var(--glow),transparent 55%);opacity:.5;"></div>
+<span style="position:relative;font-family:'Space Mono',monospace;font-size:clamp(0.68rem,1.4vw,0.82rem);letter-spacing:0.24em;color:rgba(244,241,234,0.42);text-align:center;padding:0 20px;">[ VÍDEO O IMAGEN DE CARLOS · SU CONTENIDO ]</span>
+</div>
+</div>
+</section>
+
+<section id="problema" style="min-height:96vh;display:flex;align-items:center;padding:clamp(80px,12vh,150px) 0;scroll-margin-top:70px;">
+<div style="width:100%;max-width:1120px;margin:0 auto;padding:0 clamp(24px,5vw,52px);">
+<span data-reveal style="display:inline-block;font-family:'Space Mono',monospace;font-size:0.74rem;letter-spacing:0.28em;text-transform:uppercase;color:var(--accent);margin-bottom:26px;">01 · <span style="color:rgba(244,241,234,0.5);">El problema</span></span>
+<p data-reveal data-tilt style="font-family:'Fraunces',serif;font-weight:300;font-size:clamp(1.75rem,4.6vw,3.5rem);line-height:1.18;letter-spacing:-0.018em;color:#F4F1EA;margin:0;max-width:20ch;text-wrap:balance;">Hoy nadie busca solo en Google. Se decide en redes, en reseñas y, cada vez más, preguntándole a la IA. <span style="color:rgba(244,241,234,0.42);">Y ahí casi ningún restaurante ni clínica aparece. Puedes ser el mejor de tu ciudad y ser invisible justo donde el cliente decide.</span></p>
+</div>
+</section>
+
+<section id="solucion" style="padding:clamp(90px,14vh,170px) 0;position:relative;scroll-margin-top:70px;">
+<div style="width:100%;max-width:1200px;margin:0 auto;padding:0 clamp(24px,5vw,52px);">
+<div style="max-width:780px;margin-bottom:clamp(46px,7vh,78px);">
+<span data-reveal style="display:inline-block;font-family:'Space Mono',monospace;font-size:0.74rem;letter-spacing:0.28em;text-transform:uppercase;color:var(--accent);margin-bottom:20px;">02 · <span style="color:rgba(244,241,234,0.5);">La solución</span></span>
+<h2 data-reveal style="font-family:'Fraunces',serif;font-weight:400;font-size:clamp(2.1rem,5.4vw,3.9rem);line-height:1.04;letter-spacing:-0.025em;color:#F4F1EA;margin:0;">El agente de comunicación.</h2>
+<p data-reveal data-stagger="1" style="font-family:'Inter',sans-serif;font-weight:300;font-size:clamp(1.05rem,1.5vw,1.2rem);line-height:1.65;color:rgba(244,241,234,0.62);margin:22px 0 0;max-width:58ch;text-wrap:pretty;">Un sistema de marketing dirigido por IA, con el criterio de un creativo detrás. No es un community manager: es tu contenido, tus redes y tu presencia, gestionados para que te encuentren, te elijan y reserven.</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:clamp(14px,1.5vw,20px);">
+<article data-reveal data-stagger="0" style="background:#141414;border:1px solid rgba(244,241,234,0.09);border-radius:20px;padding:clamp(24px,2.6vw,34px);transition:border-color .4s,transform .4s cubic-bezier(.6,0,.2,1),background .4s;" style-hover="border-color:rgba(224,169,109,0.4);transform:translateY(-5px);background:#171717;">
+<span style="font-family:'Space Mono',monospace;font-size:0.72rem;letter-spacing:0.16em;color:var(--accent);">01</span>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:1.4rem;letter-spacing:-0.01em;color:#F4F1EA;margin:16px 0 10px;">Crea tu contenido</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:0.96rem;line-height:1.55;color:rgba(244,241,234,0.6);margin:0;">Ideas, guiones y publicaciones con el tono de tu marca. Sin que tú toques nada.</p>
+</article>
+<article data-reveal data-stagger="1" style="background:#141414;border:1px solid rgba(244,241,234,0.09);border-radius:20px;padding:clamp(24px,2.6vw,34px);transition:border-color .4s,transform .4s cubic-bezier(.6,0,.2,1),background .4s;" style-hover="border-color:rgba(224,169,109,0.4);transform:translateY(-5px);background:#171717;">
+<span style="font-family:'Space Mono',monospace;font-size:0.72rem;letter-spacing:0.16em;color:var(--accent);">02</span>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:1.4rem;letter-spacing:-0.01em;color:#F4F1EA;margin:16px 0 10px;">Gestiona tus redes</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:0.96rem;line-height:1.55;color:rgba(244,241,234,0.6);margin:0;">Publica con constancia y estrategia, no a golpe de improvisación.</p>
+</article>
+<article data-reveal data-stagger="2" style="background:#141414;border:1px solid rgba(244,241,234,0.09);border-radius:20px;padding:clamp(24px,2.6vw,34px);transition:border-color .4s,transform .4s cubic-bezier(.6,0,.2,1),background .4s;" style-hover="border-color:rgba(224,169,109,0.4);transform:translateY(-5px);background:#171717;">
+<span style="font-family:'Space Mono',monospace;font-size:0.72rem;letter-spacing:0.16em;color:var(--accent);">03</span>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:1.4rem;letter-spacing:-0.01em;color:#F4F1EA;margin:16px 0 10px;">Atiende tus mensajes</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:0.96rem;line-height:1.55;color:rgba(244,241,234,0.6);margin:0;">Responde consultas y dudas al momento, sin dejar a nadie esperando.</p>
+</article>
+<article data-reveal data-stagger="3" style="background:#141414;border:1px solid rgba(244,241,234,0.09);border-radius:20px;padding:clamp(24px,2.6vw,34px);transition:border-color .4s,transform .4s cubic-bezier(.6,0,.2,1),background .4s;" style-hover="border-color:rgba(224,169,109,0.4);transform:translateY(-5px);background:#171717;">
+<span style="font-family:'Space Mono',monospace;font-size:0.72rem;letter-spacing:0.16em;color:var(--accent);">04</span>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:1.4rem;letter-spacing:-0.01em;color:#F4F1EA;margin:16px 0 10px;">Ordena lo digital</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:0.96rem;line-height:1.55;color:rgba(244,241,234,0.6);margin:0;">Pone en orden la agenda y las tareas que te robaban las tardes.</p>
+</article>
+<article data-reveal data-stagger="4" style="background:#141414;border:1px solid rgba(244,241,234,0.09);border-radius:20px;padding:clamp(24px,2.6vw,34px);transition:border-color .4s,transform .4s cubic-bezier(.6,0,.2,1),background .4s;" style-hover="border-color:rgba(224,169,109,0.4);transform:translateY(-5px);background:#171717;">
+<span style="font-family:'Space Mono',monospace;font-size:0.72rem;letter-spacing:0.16em;color:var(--accent);">05</span>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:1.4rem;letter-spacing:-0.01em;color:#F4F1EA;margin:16px 0 10px;">Aprende tu marca</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:0.96rem;line-height:1.55;color:rgba(244,241,234,0.6);margin:0;">Se adapta a tu carta o a tus tratamientos. Se nota que eres tú.</p>
+</article>
+</div>
+</div>
+</section>
+
+<section id="proceso" style="padding:clamp(80px,12vh,150px) 0;scroll-margin-top:70px;">
+<div style="width:100%;max-width:1200px;margin:0 auto;padding:0 clamp(24px,5vw,52px);">
+<div style="max-width:720px;margin-bottom:clamp(44px,6vh,72px);">
+<span data-reveal style="display:inline-block;font-family:'Space Mono',monospace;font-size:0.74rem;letter-spacing:0.28em;text-transform:uppercase;color:var(--accent);margin-bottom:20px;">03 · <span style="color:rgba(244,241,234,0.5);">Cómo funciona</span></span>
+<h2 data-reveal style="font-family:'Fraunces',serif;font-weight:400;font-size:clamp(2.1rem,5.4vw,3.9rem);line-height:1.04;letter-spacing:-0.025em;color:#F4F1EA;margin:0;">Empezar es fácil.</h2>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:clamp(18px,2.4vw,34px);">
+<div data-reveal data-stagger="0" style="padding-top:26px;border-top:1px solid rgba(244,241,234,0.14);">
+<span style="font-family:'Space Mono',monospace;font-size:0.78rem;letter-spacing:0.14em;color:var(--accent);">01</span>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:clamp(1.5rem,2.4vw,1.9rem);letter-spacing:-0.01em;color:#F4F1EA;margin:14px 0 12px;">Diagnóstico</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.6;color:rgba(244,241,234,0.6);margin:0;">Miramos tu negocio y dónde te está costando ser visible.</p>
+</div>
+<div data-reveal data-stagger="1" style="padding-top:26px;border-top:1px solid rgba(244,241,234,0.14);">
+<span style="font-family:'Space Mono',monospace;font-size:0.78rem;letter-spacing:0.14em;color:var(--accent);">02</span>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:clamp(1.5rem,2.4vw,1.9rem);letter-spacing:-0.01em;color:#F4F1EA;margin:14px 0 12px;">Agente a medida</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.6;color:rgba(244,241,234,0.6);margin:0;">Diseño tu agente con el tono y las necesidades de tu negocio.</p>
+</div>
+<div data-reveal data-stagger="2" style="padding-top:26px;border-top:1px solid rgba(244,241,234,0.14);">
+<span style="font-family:'Space Mono',monospace;font-size:0.78rem;letter-spacing:0.14em;color:var(--accent);">03</span>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:clamp(1.5rem,2.4vw,1.9rem);letter-spacing:-0.01em;color:#F4F1EA;margin:14px 0 12px;">En marcha</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.6;color:rgba(244,241,234,0.6);margin:0;">Se pone a trabajar. Tú recuperas el tiempo desde el primer día.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section id="quien-soy" style="padding:clamp(90px,14vh,170px) 0;scroll-margin-top:70px;">
+<div style="width:100%;max-width:1200px;margin:0 auto;padding:0 clamp(24px,5vw,52px);display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:clamp(34px,5vw,72px);align-items:center;">
+<div data-reveal data-parallax="0.02" style="position:relative;width:100%;aspect-ratio:4/5;border-radius:24px;border:1px solid rgba(244,241,234,0.1);background:repeating-linear-gradient(135deg,rgba(244,241,234,0.028) 0 13px,rgba(244,241,234,0.055) 13px 26px),#0E0E0E;display:flex;align-items:center;justify-content:center;overflow:hidden;">
+<div aria-hidden="true" style="position:absolute;inset:0;background:radial-gradient(circle at 50% 20%,var(--glow),transparent 55%);opacity:.45;"></div>
+<span style="position:relative;font-family:'Space Mono',monospace;font-size:0.78rem;letter-spacing:0.22em;color:rgba(244,241,234,0.42);">[ FOTO DE CARLOS ]</span>
+</div>
+<div data-reveal data-stagger="1">
+<span style="display:inline-block;font-family:'Space Mono',monospace;font-size:0.74rem;letter-spacing:0.28em;text-transform:uppercase;color:var(--accent);margin-bottom:20px;">04 · <span style="color:rgba(244,241,234,0.5);">Quién soy</span></span>
+<h2 style="font-family:'Fraunces',serif;font-weight:400;font-size:clamp(2rem,4.6vw,3.4rem);line-height:1.06;letter-spacing:-0.025em;color:#F4F1EA;margin:0 0 24px;">Detrás de la IA, un creativo.</h2>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:clamp(1.02rem,1.4vw,1.15rem);line-height:1.7;color:rgba(244,241,234,0.66);margin:0 0 18px;text-wrap:pretty;">Soy Carlos, creativo. Vengo del mundo del contenido: sé de marca, de estética y de lo que hace que algo conecte. La inteligencia artificial es mi herramienta, no mi discurso.</p>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:clamp(1.02rem,1.4vw,1.15rem);line-height:1.7;color:rgba(244,241,234,0.66);margin:0 0 22px;text-wrap:pretty;">El criterio lo pongo yo; la constancia, la máquina. Tú solo ves el resultado: tu negocio bien contado y tu tiempo de vuelta.</p>
+<p style="font-family:'Space Mono',monospace;font-size:0.72rem;letter-spacing:0.06em;line-height:1.7;color:rgba(244,241,234,0.4);border-left:2px solid var(--accent);padding-left:16px;margin:0;">[ Placeholder — historia personal de Carlos: 2-3 frases sobre su trayectoria como creador y qué le llevó a la IA. ]</p>
+</div>
+</div>
+</section>
+
+<section id="servicios" style="padding:clamp(90px,14vh,170px) 0;scroll-margin-top:70px;background:linear-gradient(180deg,transparent,rgba(244,241,234,0.015),transparent);">
+<div style="width:100%;max-width:1200px;margin:0 auto;padding:0 clamp(24px,5vw,52px);">
+<div style="max-width:760px;margin-bottom:clamp(44px,6vh,72px);">
+<span data-reveal style="display:inline-block;font-family:'Space Mono',monospace;font-size:0.74rem;letter-spacing:0.28em;text-transform:uppercase;color:var(--accent);margin-bottom:20px;">05 · <span style="color:rgba(244,241,234,0.5);">Mis servicios</span></span>
+<h2 data-reveal style="font-family:'Fraunces',serif;font-weight:400;font-size:clamp(2.1rem,5.4vw,3.9rem);line-height:1.04;letter-spacing:-0.025em;color:#F4F1EA;margin:0;">Hecho a la medida de tu negocio.</h2>
+<p data-reveal data-stagger="1" style="font-family:'Inter',sans-serif;font-weight:300;font-size:clamp(1.05rem,1.5vw,1.2rem);line-height:1.65;color:rgba(244,241,234,0.62);margin:22px 0 0;max-width:54ch;text-wrap:pretty;">El agente de comunicación se adapta a lo que tu negocio necesita. Dos mundos, dos formas de hacerte visible donde hoy se decide.</p>
+</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(18px,2vw,26px);">
+<article data-reveal data-stagger="0" style="background:#141414;border:1px solid rgba(244,241,234,0.09);border-radius:24px;padding:clamp(28px,3.2vw,44px);display:flex;flex-direction:column;transition:border-color .4s,transform .4s cubic-bezier(.6,0,.2,1);" style-hover="border-color:rgba(224,169,109,0.4);transform:translateY(-5px);">
+<span style="font-family:'Space Mono',monospace;font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);">Para restaurantes</span>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:clamp(1.6rem,2.6vw,2.2rem);letter-spacing:-0.015em;color:#F4F1EA;margin:16px 0 12px;">Llena mesas, no solo el feed.</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.6;color:rgba(244,241,234,0.62);margin:0 0 22px;text-wrap:pretty;">Que "dónde comer" se decida a tu favor: contenido que abre el apetito y una presencia que te encuentra justo quien está buscando.</p>
+<ul style="list-style:none;padding:0;margin:0 0 26px;">
+<li style="display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-top:1px solid rgba(244,241,234,0.08);font-family:'Inter',sans-serif;font-size:0.98rem;line-height:1.5;color:rgba(244,241,234,0.74);"><span aria-hidden="true" style="flex:none;width:6px;height:6px;border-radius:999px;background:var(--accent);margin-top:8px;"></span>Reels y fotos que abren el apetito</li>
+<li style="display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-top:1px solid rgba(244,241,234,0.08);font-family:'Inter',sans-serif;font-size:0.98rem;line-height:1.5;color:rgba(244,241,234,0.74);"><span aria-hidden="true" style="flex:none;width:6px;height:6px;border-radius:999px;background:var(--accent);margin-top:8px;"></span>Publicación constante con estrategia</li>
+<li style="display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-top:1px solid rgba(244,241,234,0.08);font-family:'Inter',sans-serif;font-size:0.98rem;line-height:1.5;color:rgba(244,241,234,0.74);"><span aria-hidden="true" style="flex:none;width:6px;height:6px;border-radius:999px;background:var(--accent);margin-top:8px;"></span>Reseñas y mensajes atendidos</li>
+</ul>
+<div style="margin-top:auto;">
+<p style="font-family:'Space Mono',monospace;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(244,241,234,0.4);margin:0 0 16px;">Presupuesto a medida · <span style="color:var(--accent);">[ precio a definir ]</span></p>
+<a href="#contacto" onClick="{{ nav.contacto }}" style="font-family:'Inter',sans-serif;font-weight:500;font-size:0.98rem;color:var(--accent);display:inline-flex;align-items:center;gap:8px;" style-hover="gap:12px;">Hablar con Carlos →</a>
+</div>
+</article>
+<article data-reveal data-stagger="1" style="background:#141414;border:1px solid rgba(244,241,234,0.09);border-radius:24px;padding:clamp(28px,3.2vw,44px);display:flex;flex-direction:column;transition:border-color .4s,transform .4s cubic-bezier(.6,0,.2,1);" style-hover="border-color:rgba(224,169,109,0.4);transform:translateY(-5px);">
+<span style="font-family:'Space Mono',monospace;font-size:0.72rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--accent);">Para clínicas estéticas</span>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:clamp(1.6rem,2.6vw,2.2rem);letter-spacing:-0.015em;color:#F4F1EA;margin:16px 0 12px;">Que te elijan antes de la cita.</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.6;color:rgba(244,241,234,0.62);margin:0 0 22px;text-wrap:pretty;">El paciente compara antes de reservar. Contenido experto, resultados con criterio y una presencia que transmite confianza desde el primer scroll.</p>
+<ul style="list-style:none;padding:0;margin:0 0 26px;">
+<li style="display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-top:1px solid rgba(244,241,234,0.08);font-family:'Inter',sans-serif;font-size:0.98rem;line-height:1.5;color:rgba(244,241,234,0.74);"><span aria-hidden="true" style="flex:none;width:6px;height:6px;border-radius:999px;background:var(--accent);margin-top:8px;"></span>Contenido que genera confianza</li>
+<li style="display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-top:1px solid rgba(244,241,234,0.08);font-family:'Inter',sans-serif;font-size:0.98rem;line-height:1.5;color:rgba(244,241,234,0.74);"><span aria-hidden="true" style="flex:none;width:6px;height:6px;border-radius:999px;background:var(--accent);margin-top:8px;"></span>Presencia que convierte en cita</li>
+<li style="display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-top:1px solid rgba(244,241,234,0.08);font-family:'Inter',sans-serif;font-size:0.98rem;line-height:1.5;color:rgba(244,241,234,0.74);"><span aria-hidden="true" style="flex:none;width:6px;height:6px;border-radius:999px;background:var(--accent);margin-top:8px;"></span>Dudas respondidas al momento</li>
+</ul>
+<div style="margin-top:auto;">
+<p style="font-family:'Space Mono',monospace;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:rgba(244,241,234,0.4);margin:0 0 16px;">Presupuesto a medida · <span style="color:var(--accent);">[ precio a definir ]</span></p>
+<a href="#contacto" onClick="{{ nav.contacto }}" style="font-family:'Inter',sans-serif;font-weight:500;font-size:0.98rem;color:var(--accent);display:inline-flex;align-items:center;gap:8px;" style-hover="gap:12px;">Hablar con Carlos →</a>
+</div>
+</article>
+</div>
+</div>
+</section>
+
+<section id="contacto" style="position:relative;padding:clamp(100px,16vh,200px) 0;overflow:hidden;scroll-margin-top:70px;">
+<div aria-hidden="true" style="position:absolute;bottom:-30%;left:50%;width:min(900px,120vw);height:640px;transform:translateX(-50%);background:radial-gradient(circle,var(--glow),transparent 62%);filter:blur(30px);opacity:.7;pointer-events:none;"></div>
+<div style="position:relative;z-index:2;width:100%;max-width:900px;margin:0 auto;padding:0 clamp(24px,5vw,52px);text-align:center;">
+<span data-reveal style="display:inline-block;font-family:'Space Mono',monospace;font-size:0.74rem;letter-spacing:0.28em;text-transform:uppercase;color:var(--accent);margin-bottom:24px;">06 · <span style="color:rgba(244,241,234,0.5);">Contacto</span></span>
+<h2 data-reveal style="font-family:'Fraunces',serif;font-weight:400;font-size:clamp(2.5rem,6.6vw,5rem);line-height:1.02;letter-spacing:-0.03em;color:#F4F1EA;margin:0 0 26px;text-wrap:balance;">Tu tiempo vuelve a ser tuyo.</h2>
+<p data-reveal data-stagger="1" style="font-family:'Inter',sans-serif;font-weight:300;font-size:clamp(1.08rem,1.7vw,1.32rem);line-height:1.6;color:rgba(244,241,234,0.66);margin:0 auto 40px;max-width:52ch;text-wrap:pretty;">Cuéntame qué necesita tu negocio. La primera llamada es para conocernos, sin compromiso.</p>
+<div data-reveal data-stagger="2" style="display:flex;flex-direction:column;align-items:center;gap:30px;">
+<button onClick="{{ openChat }}" style="display:inline-flex;align-items:center;gap:10px;font-family:'Inter',sans-serif;font-weight:500;font-size:1.08rem;color:#0A0A0A;background:var(--accent);border:none;border-radius:999px;padding:18px 36px;cursor:pointer;transition:transform .3s cubic-bezier(.6,0,.2,1),box-shadow .3s,filter .3s;" style-hover="transform:translateY(-2px);box-shadow:0 16px 40px var(--glow);filter:brightness(1.05);">Reserva tu llamada</button>
+<div style="display:flex;flex-wrap:wrap;gap:14px 30px;justify-content:center;font-family:'Space Mono',monospace;font-size:0.8rem;letter-spacing:0.1em;">
+<a href="mailto:hola@carlos.com" style="color:rgba(244,241,234,0.7);border-bottom:1px solid rgba(244,241,234,0.2);padding-bottom:4px;">HOLA@CARLOS.COM <span style="color:var(--accent);">[email]</span></a>
+<a href="#" onClick="{{ noop }}" style="color:rgba(244,241,234,0.7);border-bottom:1px solid rgba(244,241,234,0.2);padding-bottom:4px;">INSTAGRAM <span style="color:var(--accent);">[perfil]</span></a>
+</div>
+</div>
+</div>
+</section>
+
+</main>
+
+<footer style="border-top:1px solid rgba(244,241,234,0.08);padding:clamp(50px,8vh,90px) 0 40px;">
+<div style="width:100%;max-width:1200px;margin:0 auto;padding:0 clamp(24px,5vw,52px);">
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:36px;align-items:start;">
+<div style="max-width:280px;">
+<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+<span aria-hidden="true" style="width:36px;height:36px;border-radius:10px;border:1px solid rgba(244,241,234,0.18);display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:1.1rem;color:var(--accent);">C</span>
+<span style="font-family:'Fraunces',serif;font-size:1.28rem;font-weight:500;letter-spacing:-0.01em;color:#F4F1EA;">Carlos</span>
+</div>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:0.95rem;line-height:1.6;color:rgba(244,241,234,0.5);margin:0;">Lo digital, resuelto. Con creatividad e IA.</p>
+</div>
+<nav aria-label="Navegación" style="display:flex;flex-direction:column;gap:12px;">
+<span style="font-family:'Space Mono',monospace;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(244,241,234,0.35);margin-bottom:4px;">Web</span>
+<a href="#inicio" onClick="{{ nav.inicio }}" style="font-family:'Inter',sans-serif;font-size:0.96rem;color:rgba(244,241,234,0.7);">Inicio</a>
+<a href="#quien-soy" onClick="{{ nav.quien }}" style="font-family:'Inter',sans-serif;font-size:0.96rem;color:rgba(244,241,234,0.7);">Quién soy</a>
+<a href="#servicios" onClick="{{ nav.servicios }}" style="font-family:'Inter',sans-serif;font-size:0.96rem;color:rgba(244,241,234,0.7);">Mis servicios</a>
+<a href="#contacto" onClick="{{ nav.contacto }}" style="font-family:'Inter',sans-serif;font-size:0.96rem;color:rgba(244,241,234,0.7);">Contacto</a>
+</nav>
+<nav aria-label="Legal" style="display:flex;flex-direction:column;gap:12px;">
+<span style="font-family:'Space Mono',monospace;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(244,241,234,0.35);margin-bottom:4px;">Legal</span>
+<a href="#" onClick="{{ openPriv }}" style="font-family:'Inter',sans-serif;font-size:0.96rem;color:rgba(244,241,234,0.7);">Política de privacidad</a>
+<a href="#" onClick="{{ openCookies }}" style="font-family:'Inter',sans-serif;font-size:0.96rem;color:rgba(244,241,234,0.7);">Política de cookies</a>
+</nav>
+<nav aria-label="Redes" style="display:flex;flex-direction:column;gap:12px;">
+<span style="font-family:'Space Mono',monospace;font-size:0.68rem;letter-spacing:0.2em;text-transform:uppercase;color:rgba(244,241,234,0.35);margin-bottom:4px;">Redes</span>
+<a href="#" onClick="{{ noop }}" style="font-family:'Inter',sans-serif;font-size:0.96rem;color:rgba(244,241,234,0.7);">Instagram <span style="color:rgba(244,241,234,0.35);">[perfil]</span></a>
+<a href="mailto:hola@carlos.com" style="font-family:'Inter',sans-serif;font-size:0.96rem;color:rgba(244,241,234,0.7);">Email <span style="color:rgba(244,241,234,0.35);">[correo]</span></a>
+</nav>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-top:clamp(40px,6vh,64px);padding-top:26px;border-top:1px solid rgba(244,241,234,0.07);">
+<span style="font-family:'Space Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;color:rgba(244,241,234,0.4);">© 2026 Carlos</span>
+<span style="font-family:'Space Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;color:rgba(244,241,234,0.28);">Creatividad + IA · Madrid</span>
+</div>
+</div>
+</footer>
+
+<button onClick="{{ toggleChat }}" aria-label="Abrir asistente de reservas" style="position:fixed;bottom:clamp(18px,4vw,28px);right:clamp(18px,4vw,28px);z-index:45;width:60px;height:60px;border-radius:999px;border:none;background:var(--accent);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;box-shadow:0 12px 32px var(--glow);transition:transform .3s cubic-bezier(.6,0,.2,1);" style-hover="transform:translateY(-3px) scale(1.04);">
+<span aria-hidden="true" style="position:absolute;inset:0;border-radius:999px;border:1.5px solid var(--accent);animation:carlosPulse 2.6s ease-out infinite;"></span>
+<span aria-hidden="true" style="width:6px;height:6px;border-radius:999px;background:#0A0A0A;"></span>
+<span aria-hidden="true" style="width:6px;height:6px;border-radius:999px;background:#0A0A0A;"></span>
+<span aria-hidden="true" style="width:6px;height:6px;border-radius:999px;background:#0A0A0A;"></span>
+</button>
+
+<div data-chat-panel role="dialog" aria-label="Asistente de reservas de Carlos" style="position:fixed;bottom:clamp(88px,14vw,100px);right:clamp(14px,4vw,28px);z-index:46;width:min(400px,calc(100vw - 28px));height:min(560px,calc(100vh - 150px));background:#141414;border:1px solid rgba(244,241,234,0.11);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;opacity:0;visibility:hidden;transform:translateY(20px) scale(.97);pointer-events:none;transform-origin:bottom right;box-shadow:0 30px 70px rgba(0,0,0,0.55);transition:opacity .35s cubic-bezier(.6,0,.2,1),transform .45s cubic-bezier(.6,0,.2,1),visibility .35s;">
+<div style="display:flex;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid rgba(244,241,234,0.08);background:rgba(244,241,234,0.02);">
+<span aria-hidden="true" style="flex:none;width:38px;height:38px;border-radius:11px;background:var(--accent);color:#0A0A0A;display:flex;align-items:center;justify-content:center;font-family:'Fraunces',serif;font-size:1.15rem;">C</span>
+<div style="flex:1;min-width:0;">
+<div style="font-family:'Inter',sans-serif;font-weight:600;font-size:0.94rem;color:#F4F1EA;">Asistente · Carlos</div>
+<div style="font-family:'Inter',sans-serif;font-weight:300;font-size:0.74rem;color:rgba(244,241,234,0.5);">Reserva tu llamada en un minuto</div>
+</div>
+<button onClick="{{ closeChat }}" aria-label="Cerrar asistente" style="flex:none;width:34px;height:34px;border-radius:999px;border:1px solid rgba(244,241,234,0.14);background:transparent;color:rgba(244,241,234,0.7);font-size:1.1rem;line-height:1;cursor:pointer;transition:background .3s,color .3s;" style-hover="background:rgba(244,241,234,0.08);color:#F4F1EA;">×</button>
+</div>
+<div ref="{{ chatBodyRef }}" style="flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:10px;">
+<sc-for list="{{ messages }}" as="m" hint-placeholder-count="2">
+<sc-if value="{{ m.isBot }}" hint-placeholder-val="{{ true }}">
+<div style="align-self:flex-start;max-width:84%;background:rgba(244,241,234,0.06);color:#F4F1EA;border-radius:16px 16px 16px 5px;padding:11px 15px;font-family:'Inter',sans-serif;font-weight:300;font-size:0.92rem;line-height:1.5;">{{ m.text }}</div>
+</sc-if>
+<sc-if value="{{ m.isUser }}" hint-placeholder-val="{{ false }}">
+<div style="align-self:flex-end;max-width:84%;background:var(--accent);color:#0A0A0A;border-radius:16px 16px 5px 16px;padding:11px 15px;font-family:'Inter',sans-serif;font-weight:500;font-size:0.92rem;line-height:1.5;">{{ m.text }}</div>
+</sc-if>
+</sc-for>
+<sc-if value="{{ typing }}" hint-placeholder-val="{{ false }}">
+<div style="align-self:flex-start;display:flex;gap:5px;background:rgba(244,241,234,0.06);border-radius:16px 16px 16px 5px;padding:14px 16px;">
+<span style="width:6px;height:6px;border-radius:999px;background:rgba(244,241,234,0.6);animation:carlosType 1.2s infinite;"></span>
+<span style="width:6px;height:6px;border-radius:999px;background:rgba(244,241,234,0.6);animation:carlosType 1.2s infinite .2s;"></span>
+<span style="width:6px;height:6px;border-radius:999px;background:rgba(244,241,234,0.6);animation:carlosType 1.2s infinite .4s;"></span>
+</div>
+</sc-if>
+</div>
+<div style="padding:12px 14px;border-top:1px solid rgba(244,241,234,0.08);">
+<sc-if value="{{ showMotivo }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-wrap:wrap;gap:8px;">
+<sc-for list="{{ motivoOptions }}" as="opt" hint-placeholder-count="3">
+<button onClick="{{ opt.on }}" style="font-family:'Inter',sans-serif;font-size:0.85rem;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:999px;padding:9px 15px;cursor:pointer;transition:background .3s,color .3s;" style-hover="background:var(--accent);color:#0A0A0A;">{{ opt.label }}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ showText }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;gap:8px;align-items:center;">
+<input value="{{ draft }}" onChange="{{ setDraft }}" onKeyDown="{{ onDraftKey }}" placeholder="{{ inputPlaceholder }}" aria-label="Tu respuesta" style="flex:1;min-width:0;background:rgba(244,241,234,0.05);border:1px solid rgba(244,241,234,0.12);border-radius:999px;padding:11px 16px;color:#F4F1EA;font-family:'Inter',sans-serif;font-size:0.9rem;outline:none;transition:border-color .3s;" style-focus="border-color:var(--accent);">
+<button onClick="{{ submitDraft }}" aria-label="Enviar" style="flex:none;width:42px;height:42px;border-radius:999px;border:none;background:var(--accent);color:#0A0A0A;font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .3s;" style-hover="transform:scale(1.06);">→</button>
+</div>
+</sc-if>
+<sc-if value="{{ showFranja }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:8px;">
+<sc-for list="{{ slotOptions }}" as="opt" hint-placeholder-count="4">
+<button onClick="{{ opt.on }}" style="font-family:'Space Mono',monospace;font-size:0.8rem;letter-spacing:0.04em;color:var(--accent);background:transparent;border:1px solid var(--accent);border-radius:12px;padding:10px 14px;cursor:pointer;transition:background .3s,color .3s;" style-hover="background:var(--accent);color:#0A0A0A;">{{ opt.label }}</button>
+</sc-for>
+</div>
+</sc-if>
+<sc-if value="{{ showConfirm }}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;">
+<span style="font-family:'Space Mono',monospace;font-size:0.7rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--accent);">✓ Reserva registrada</span>
+<button onClick="{{ resetChat }}" style="font-family:'Inter',sans-serif;font-size:0.85rem;color:rgba(244,241,234,0.7);background:transparent;border:1px solid rgba(244,241,234,0.18);border-radius:999px;padding:9px 15px;cursor:pointer;transition:border-color .3s,color .3s;" style-hover="border-color:var(--accent);color:var(--accent);">Reservar otra</button>
+</div>
+</sc-if>
+</div>
+</div>
+
+<sc-if value="{{ legalOpen }}" hint-placeholder-val="{{ false }}">
+<div role="dialog" aria-modal="true" aria-label="{{ legalTitle }}" style="position:fixed;inset:0;z-index:70;background:rgba(10,10,10,0.98);overflow-y:auto;animation:carlosFade .35s ease both;">
+<div style="max-width:760px;margin:0 auto;padding:clamp(76px,12vh,120px) clamp(24px,6vw,40px) 80px;">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:30px;">
+<h2 style="font-family:'Fraunces',serif;font-weight:400;font-size:clamp(2rem,5vw,3rem);letter-spacing:-0.025em;margin:0;color:#F4F1EA;">{{ legalTitle }}</h2>
+<button onClick="{{ closeLegal }}" aria-label="Cerrar" style="flex:none;width:46px;height:46px;border-radius:999px;border:1px solid rgba(244,241,234,0.18);background:transparent;color:#F4F1EA;font-size:1.4rem;line-height:1;cursor:pointer;transition:background .3s;" style-hover="background:rgba(244,241,234,0.08);">×</button>
+</div>
+<p style="font-family:'Space Mono',monospace;font-size:0.72rem;letter-spacing:0.08em;line-height:1.6;color:var(--accent);background:var(--glow);border-radius:12px;padding:13px 16px;margin:0 0 34px;">[ TEXTO ORIENTATIVO — DEBE REVISARLO UN PROFESIONAL LEGAL ANTES DE PUBLICAR ]</p>
+<sc-if value="{{ isPriv }}" hint-placeholder-val="{{ true }}">
+<div>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:1.2rem;color:#F4F1EA;margin:28px 0 8px;">1. Responsable</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.7;color:rgba(244,241,234,0.62);margin:0;">El responsable del tratamiento de tus datos es Carlos [apellido / razón social], con domicilio en Madrid (España). [Datos identificativos y de contacto a completar.]</p>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:1.2rem;color:#F4F1EA;margin:28px 0 8px;">2. Qué datos recogemos</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.7;color:rgba(244,241,234,0.62);margin:0;">Los que nos facilitas al contactar o reservar una llamada: nombre, email o teléfono y el motivo de tu consulta.</p>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:1.2rem;color:#F4F1EA;margin:28px 0 8px;">3. Con qué fin</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.7;color:rgba(244,241,234,0.62);margin:0;">Atender tu solicitud, preparar una propuesta y, si lo aceptas, mantener el contacto comercial. No usamos tus datos para nada más.</p>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:1.2rem;color:#F4F1EA;margin:28px 0 8px;">4. Base legal</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.7;color:rgba(244,241,234,0.62);margin:0;">Tu consentimiento al escribirnos y nuestro interés legítimo en responder a tu solicitud.</p>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:1.2rem;color:#F4F1EA;margin:28px 0 8px;">5. Conservación</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.7;color:rgba(244,241,234,0.62);margin:0;">Guardamos tus datos el tiempo necesario para atender tu consulta y cumplir las obligaciones legales aplicables.</p>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:1.2rem;color:#F4F1EA;margin:28px 0 8px;">6. Tus derechos</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.7;color:rgba(244,241,234,0.62);margin:0;">Puedes acceder, rectificar o eliminar tus datos y oponerte a su tratamiento escribiendo a [email de contacto].</p>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:1.2rem;color:#F4F1EA;margin:28px 0 8px;">7. Contacto</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.7;color:rgba(244,241,234,0.62);margin:0;">Para cualquier duda sobre privacidad, escríbenos a [email de contacto].</p>
+</div>
+</sc-if>
+<sc-if value="{{ isCookies }}" hint-placeholder-val="{{ false }}">
+<div>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:1.2rem;color:#F4F1EA;margin:28px 0 8px;">1. Qué son las cookies</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.7;color:rgba(244,241,234,0.62);margin:0;">Pequeños archivos que se guardan en tu dispositivo para que la web funcione y para entender cómo se usa.</p>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:1.2rem;color:#F4F1EA;margin:28px 0 8px;">2. Cookies que usamos</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.7;color:rgba(244,241,234,0.62);margin:0 0 8px;">Necesarias — imprescindibles para que la web funcione.</p>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.7;color:rgba(244,241,234,0.62);margin:0 0 8px;">Analíticas — nos ayudan a mejorar, solo si las aceptas.</p>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.7;color:rgba(244,241,234,0.62);margin:0;">Marketing — para medir campañas, solo si las aceptas. [Listado a completar.]</p>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:1.2rem;color:#F4F1EA;margin:28px 0 8px;">3. Cómo gestionarlas</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.7;color:rgba(244,241,234,0.62);margin:0;">Puedes aceptarlas o rechazarlas desde el aviso inicial y cambiar la configuración de tu navegador cuando quieras.</p>
+<h3 style="font-family:'Fraunces',serif;font-weight:500;font-size:1.2rem;color:#F4F1EA;margin:28px 0 8px;">4. Cambios</h3>
+<p style="font-family:'Inter',sans-serif;font-weight:300;font-size:1rem;line-height:1.7;color:rgba(244,241,234,0.62);margin:0;">Podemos actualizar esta política; publicaremos aquí cualquier cambio.</p>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<div data-cookie role="dialog" aria-label="Aviso de cookies" style="position:fixed;left:0;right:0;bottom:0;z-index:55;display:flex;justify-content:center;padding:0 clamp(14px,4vw,28px) clamp(14px,4vw,28px);opacity:0;transform:translateY(140%);pointer-events:none;transition:opacity .5s cubic-bezier(.6,0,.2,1),transform .6s cubic-bezier(.6,0,.2,1);">
+<div style="width:100%;max-width:720px;background:#141414;border:1px solid rgba(244,241,234,0.12);border-radius:18px;padding:18px 20px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;box-shadow:0 20px 50px rgba(0,0,0,0.5);">
+<p style="flex:1;min-width:220px;margin:0;font-family:'Inter',sans-serif;font-weight:300;font-size:0.9rem;line-height:1.5;color:rgba(244,241,234,0.7);">Usamos cookies para que la web funcione y para mejorarla. <a href="#" onClick="{{ openCookies }}" style="color:var(--accent);border-bottom:1px solid;">Ver política</a>.</p>
+<button onClick="{{ acceptCookies }}" style="flex:none;font-family:'Inter',sans-serif;font-weight:500;font-size:0.92rem;color:#0A0A0A;background:var(--accent);border:none;border-radius:999px;padding:11px 24px;cursor:pointer;transition:transform .3s,filter .3s;" style-hover="transform:translateY(-2px);filter:brightness(1.05);">Aceptar</button>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{
+  &quot;accentColor&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#E0A96D&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#E0A96D&quot;,&quot;#BEF264&quot;,&quot;#FF6B5C&quot;],&quot;section&quot;:&quot;Estilo&quot;},
+  &quot;enableMotion&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Estilo&quot;},
+  &quot;showGrain&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Estilo&quot;}
+}">
+class Component extends DCLogic {
+  state = {
+    menuOpen:false, chatOpen:false, step:'motivo', messages:[], typing:false,
+    motivo:null, nombre:'', contacto:'', slot:null, draft:'',
+    legalView:null, cookieBannerVisible:false,
+  };
+  slots = ['Mar · 10:00','Mié · 17:30','Jue · 12:00','Vie · 18:00'];
+  intro = [
+    {from:'bot',text:'Hola, soy el asistente de Carlos. Reservamos tu llamada en un minuto.'},
+    {from:'bot',text:'¿Para qué tipo de negocio es?'},
+  ];
+  setRoot = (el)=>{ if(el) this.root=el; };
+  chatBodyRef = (el)=>{ if(el) this.chatBody=el; };
+
+  componentDidMount(){
+    this.applyAccent();
+    this.cacheUI();
+    this.syncUI();
+    if(!this.state.messages.length) this.setState({messages:this.intro.slice()});
+    this.initMotion();
+    this.runHeroScramble();
+    this.initCookies();
+    this._onKey=(e)=>{ if(e.key==='Escape') this.setState({menuOpen:false,chatOpen:false,legalView:null}); };
+    this._onResize=()=>{ this.syncUI(); if(this._onScroll) this._onScroll(); };
+    window.addEventListener('keydown',this._onKey);
+    window.addEventListener('resize',this._onResize);
+  }
+  componentDidUpdate(prev){
+    this.applyAccent();
+    this.syncUI();
+    if(this.chatBody) this.chatBody.scrollTop=this.chatBody.scrollHeight;
+    if(prev.enableMotion!==this.props.enableMotion) this.initMotion();
+  }
+  componentWillUnmount(){
+    if(this._onScroll){ window.removeEventListener('scroll',this._onScroll); }
+    if(this._onKey) window.removeEventListener('keydown',this._onKey);
+    if(this._onResize) window.removeEventListener('resize',this._onResize);
+    if(this._raf) cancelAnimationFrame(this._raf);
+  }
+
+  hexToRgba(hex,a){ hex=(hex||'').replace('#',''); if(hex.length===3) hex=hex.split('').map(c=>c+c).join(''); const n=parseInt(hex||'e0a96d',16); return 'rgba('+((n>>16)&255)+','+((n>>8)&255)+','+(n&255)+','+a+')'; }
+  applyAccent(){ if(!this.root) return; const a=this.props.accentColor||'#E0A96D'; this.root.style.setProperty('--accent',a); this.root.style.setProperty('--glow',this.hexToRgba(a,0.22)); }
+  motionOn(){ const r=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches; return (this.props.enableMotion!==false)&&!r; }
+  ease(t){ t=Math.max(0,Math.min(1,t)); return 1-Math.pow(1-t,3); }
+
+  cacheUI(){
+    const q=(s)=>this.root?this.root.querySelector(s):null;
+    this.ui={
+      ham:q('[data-ham-btn]'), ham1:q('[data-ham="1"]'), ham2:q('[data-ham="2"]'), ham3:q('[data-ham="3"]'),
+      navCta:q('[data-nav-cta]'), menu:q('[data-menu]'),
+      menuLinks:this.root?Array.from(this.root.querySelectorAll('[data-menu-link]')):[],
+      chat:q('[data-chat-panel]'), cookie:q('[data-cookie]'), grain:q('[data-grain]'),
+    };
+    if(this.ui.grain) this.ui.grain.style.backgroundImage="url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+  }
+
+  syncUI(){
+    const u=this.ui; if(!u) return;
+    const {menuOpen,chatOpen,cookieBannerVisible}=this.state;
+    if(u.ham) u.ham.setAttribute('aria-expanded',menuOpen?'true':'false');
+    if(u.ham1) u.ham1.style.transform=menuOpen?'translateY(7.6px) rotate(45deg)':'none';
+    if(u.ham2) u.ham2.style.opacity=menuOpen?'0':'1';
+    if(u.ham3) u.ham3.style.transform=menuOpen?'translateY(-7.6px) rotate(-45deg)':'none';
+    if(u.navCta) u.navCta.style.display=(window.innerWidth<560)?'none':'inline-flex';
+    if(u.menu){ u.menu.style.opacity=menuOpen?'1':'0'; u.menu.style.visibility=menuOpen?'visible':'hidden'; u.menu.style.transform=menuOpen?'scale(1)':'scale(1.05)'; u.menu.style.pointerEvents=menuOpen?'auto':'none'; }
+    u.menuLinks.forEach((l,i)=>{ l.style.transitionDelay=menuOpen?(130+i*70)+'ms':'0ms'; l.style.opacity=menuOpen?'1':'0'; l.style.transform=menuOpen?'translateY(0)':'translateY(24px)'; });
+    if(u.chat){ u.chat.style.opacity=chatOpen?'1':'0'; u.chat.style.visibility=chatOpen?'visible':'hidden'; u.chat.style.transform=chatOpen?'translateY(0) scale(1)':'translateY(20px) scale(.97)'; u.chat.style.pointerEvents=chatOpen?'auto':'none'; }
+    if(u.cookie){ u.cookie.style.opacity=cookieBannerVisible?'1':'0'; u.cookie.style.transform=cookieBannerVisible?'translateY(0)':'translateY(140%)'; u.cookie.style.pointerEvents=cookieBannerVisible?'auto':'none'; }
+  }
+
+  initMotion(){
+    if(!this.root) return;
+    this._reveals=Array.from(this.root.querySelectorAll('[data-reveal],[data-parallax]'));
+    if(this._onScroll){ window.removeEventListener('scroll',this._onScroll); this._onScroll=null; }
+    if(!this.motionOn()){ this._reveals.forEach(el=>{ el.style.opacity='1'; el.style.transform='none'; }); return; }
+    this._reveals.forEach(el=>{ el.style.willChange='opacity, transform'; });
+    this._onScroll=()=>{ if(this._raf) return; this._raf=requestAnimationFrame(()=>{ this._raf=null; this.applyScroll(); }); };
+    window.addEventListener('scroll',this._onScroll,{passive:true});
+    this.applyScroll();
+  }
+  applyScroll(){
+    if(!this._reveals) return;
+    const vh=window.innerHeight||800;
+    for(const el of this._reveals){
+      const r=el.getBoundingClientRect(); const d=el.dataset;
+      let op=1, ty=0, extra='';
+      if(d.reveal!==undefined){
+        const st=Math.min(parseFloat(d.stagger||'0'),4)*Math.min(42,vh*0.04);
+        const en=this.ease((vh*0.92-(r.top+st))/(vh*0.42));
+        const ex=this.ease((r.bottom-vh*0.04)/(vh*0.3));
+        op=Math.min(en,ex);
+        ty=(1-en)*42-(1-ex)*26;
+        if(d.tilt!==undefined){ const rot=(1-en)*7-(1-ex)*5; const sc=0.955+Math.min(en,ex)*0.045; extra=' perspective(1300px) rotateX('+rot.toFixed(2)+'deg) scale('+sc.toFixed(3)+')'; }
+      }
+      if(d.parallax!==undefined){ const sp=parseFloat(d.parallax); ty+=((r.top+r.height/2)-vh/2)*-sp; }
+      el.style.opacity=op.toFixed(3);
+      el.style.transform='translate3d(0,'+ty.toFixed(2)+'px,0)'+extra;
+    }
+  }
+
+  runHeroScramble(){
+    const el=this.root&&this.root.querySelector('[data-scramble]'); if(!el) return;
+    const t=el.getAttribute('data-scramble');
+    if(!this.motionOn()){ el.textContent=t; return; }
+    this.scramble(el,t,1200);
+  }
+  scramble(el,text,dur){
+    const g='ABCDEFGHIJKLMNÑOPQRSTUVWXYZ0123456789#*·/—';
+    const start=performance.now(); const n=text.length;
+    const tick=(now)=>{ const p=Math.min(1,(now-start)/dur); const rev=Math.floor(p*n); let out='';
+      for(let i=0;i<n;i++){ const c=text[i]; out+=(c===' '||i<rev)?c:g[(Math.random()*g.length)|0]; }
+      el.textContent=out; if(p<1) requestAnimationFrame(tick); else el.textContent=text; };
+    requestAnimationFrame(tick);
+  }
+  scrambleHover(e){ const el=e.currentTarget; const t=el.getAttribute('data-label'); if(!t||!this.motionOn()) return; const tg=el.querySelector('[data-sc]')||el; this.scramble(tg,t,460); }
+
+  toggleMenu(){ this.setState(s=>({menuOpen:!s.menuOpen})); }
+  navTo(e,id){ if(e&&e.preventDefault) e.preventDefault(); const was=this.state.menuOpen; if(was) this.setState({menuOpen:false});
+    const go=()=>{ const t=this.root&&this.root.querySelector('#'+id); if(!t) return; const top=t.getBoundingClientRect().top+window.scrollY-64; window.scrollTo({top,behavior:this.motionOn()?'smooth':'auto'}); };
+    setTimeout(go,was?300:0); }
+
+  openChat(){ this.setState({chatOpen:true}); }
+  closeChat(){ this.setState({chatOpen:false}); }
+  toggleChat(){ this.setState(s=>({chatOpen:!s.chatOpen})); }
+  botSay(texts,next){ this.setState({typing:true}); let d=550; texts.forEach((t,i)=>{ setTimeout(()=>{ this.setState(s=>({messages:[...s.messages,{from:'bot',text:t}],typing:i!==texts.length-1})); if(i===texts.length-1&&next) this.setState({step:next}); },d); d+=800; }); }
+  pickMotivo(v){ this.setState(s=>({messages:[...s.messages,{from:'user',text:v}],motivo:v,step:'wait'})); this.botSay(['Genial. ¿Cómo te llamas?'],'nombre'); }
+  submitDraft(){ const v=(this.state.draft||'').trim(); if(!v) return; const step=this.state.step;
+    this.setState(s=>({messages:[...s.messages,{from:'user',text:v}],draft:''}));
+    if(step==='nombre'){ this.setState({nombre:v,step:'wait'}); this.botSay(['Encantado, '+v+'. ¿A qué email o teléfono te confirmo?'],'contacto'); }
+    else if(step==='contacto'){ this.setState({contacto:v,step:'wait'}); this.botSay(['Estos son mis huecos de esta semana. Elige el que mejor te venga:'],'franja'); } }
+  pickSlot(v){ const name=this.state.nombre, cont=this.state.contacto;
+    this.setState(s=>({messages:[...s.messages,{from:'user',text:v}],slot:v,step:'wait'}));
+    this.botSay(['Hecho'+(name?', '+name:'')+'. Te apunto para el '+v+'.','Te escribo a '+(cont||'tu contacto')+' para confirmarlo. Nos vemos. —Carlos'],'confirm'); }
+  resetChat(){ this.setState({step:'motivo',messages:[],motivo:null,nombre:'',contacto:'',slot:null,draft:'',typing:false}); setTimeout(()=>this.setState({messages:this.intro.slice()}),60); }
+
+  openLegal(v){ this.setState({legalView:v}); }
+  closeLegal(){ this.setState({legalView:null}); }
+
+  initCookies(){ let c=null; try{ c=localStorage.getItem('carlos_cookie_consent'); }catch(e){} if(!c) setTimeout(()=>this.setState({cookieBannerVisible:true}),1100); }
+  acceptCookies(){ try{ localStorage.setItem('carlos_cookie_consent','accepted'); }catch(e){} this.setState({cookieBannerVisible:false}); }
+
+  renderVals(){
+    const s=this.state;
+    const nav={ inicio:(e)=>this.navTo(e,'inicio'), quien:(e)=>this.navTo(e,'quien-soy'), servicios:(e)=>this.navTo(e,'servicios'), contacto:(e)=>this.navTo(e,'contacto') };
+    return {
+      setRoot:this.setRoot, chatBodyRef:this.chatBodyRef,
+      grainOn:(this.props.showGrain!==false),
+      nav, toggleMenu:()=>this.toggleMenu(), scrambleHover:(e)=>this.scrambleHover(e),
+      openChat:()=>this.openChat(), closeChat:()=>this.closeChat(), toggleChat:()=>this.toggleChat(),
+      openChatMenu:()=>this.setState({menuOpen:false,chatOpen:true}),
+      messages:s.messages.map(m=>({text:m.text,isUser:m.from==='user',isBot:m.from!=='user'})),
+      typing:s.typing,
+      showMotivo:s.step==='motivo', showText:(s.step==='nombre'||s.step==='contacto'), showFranja:s.step==='franja', showConfirm:s.step==='confirm',
+      inputPlaceholder:s.step==='nombre'?'Escribe tu nombre':'Email o teléfono',
+      motivoOptions:[{label:'Restaurante',on:()=>this.pickMotivo('Restaurante')},{label:'Clínica estética',on:()=>this.pickMotivo('Clínica estética')},{label:'Otro',on:()=>this.pickMotivo('Otro')}],
+      slotOptions:this.slots.map(v=>({label:v,on:()=>this.pickSlot(v)})),
+      draft:s.draft, setDraft:(e)=>this.setState({draft:e.target.value}), onDraftKey:(e)=>{ if(e.key==='Enter'){ e.preventDefault(); this.submitDraft(); } }, submitDraft:()=>this.submitDraft(),
+      resetChat:()=>this.resetChat(),
+      legalOpen:s.legalView!==null, isPriv:s.legalView==='privacidad', isCookies:s.legalView==='cookies',
+      legalTitle:s.legalView==='cookies'?'Política de cookies':'Política de privacidad',
+      openPriv:(e)=>{ if(e&&e.preventDefault) e.preventDefault(); this.openLegal('privacidad'); },
+      openCookies:(e)=>{ if(e&&e.preventDefault) e.preventDefault(); this.openLegal('cookies'); },
+      closeLegal:()=>this.closeLegal(), acceptCookies:()=>this.acceptCookies(),
+      noop:(e)=>{ if(e&&e.preventDefault) e.preventDefault(); },
+    };
+  }
+}
+</script>
+</body>
+</html>
